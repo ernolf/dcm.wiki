@@ -4,24 +4,32 @@ How dcm is built and why. This is the reference for anyone reading or extending 
 
 ## Network overview
 
-Four Fritzbox networks are interconnected via full-mesh VPN tunnels. All four share the same two dnsmasq servers as their primary DNS. Clients get their DNS server address via DHCP from their local Fritzbox, which forwards queries to the dnsmasq cluster.
+> **A worked example, not a real network.** Everything in this section is hypothetical. It is here because dcm was built for a setup of this shape, and because the later sections keep referring back to it.
+>
+> - **castor** and **pollux** are the two dnsmasq nodes, named after the Gemini twins: that is the whole idea of dcm, two interchangeable machines holding the identical configuration, one listen address apart. `castor` serves the web UI as well.
+> - **example.net** stands in for your own domain, here and everywhere else in this wiki.
+> - The sites are just labels for "several networks joined by VPN". The four fixed lines form a full mesh. The mobile LTE router is not part of it: a mobile network hands out no real external address, so the tunnel only works in one direction, dialled from the router into the gateway site. That is enough — the router gets an address in the gateway network, its own web interface is reachable from there, and it resolves through `castor` and `pollux` like every other site, which makes all of `example.net` reachable through that one tunnel. What does not work is the other direction: devices behind the mobile router cannot be reached from the other sites, and it has no tunnels to Berlin 1, Berlin 2 or Zürich at all.
+
+Five Fritzbox networks are interconnected via VPN tunnels. All five share the same two dnsmasq servers as their primary DNS. Clients get their DNS server address via DHCP from their local Fritzbox, which forwards queries to the dnsmasq cluster.
 
 | Site | Router | Network |
 |---|---|---|
-| Frankenthal | Fritzbox 7580 | 192.168.188.0/23 |
+| Frankfurt | Fritzbox 7580 | 192.168.188.0/23 |
 | Berlin 1 | Fritzbox 7690 | 192.168.78.0/24 |
 | Zürich | Fritzbox 5530 Fiber | 192.168.118.0/24 |
 | Berlin 2 | Fritzbox 7430 | 10.1.10.0/24 |
+| Mobile | Fritzbox 6820 LTE | 192.168.178.0/24 |
 
 ```mermaid
 graph TD
-    FB0["Fritzbox 7580\n192.168.188.1\nFrankenthal — gateway"]
+    FB0["Fritzbox 7580\n192.168.188.1\nFrankfurt — gateway"]
     FB1["Fritzbox 7690\n192.168.78.1\nBerlin 1"]
     FB2["Fritzbox 5530\n192.168.118.1\nZürich"]
     FB3["Fritzbox 7430\n10.1.10.1\nBerlin 2"]
+    FB4["Fritzbox 6820 LTE\n192.168.178.1\nMobile"]
 
-    DNS1["optiplex-380-1\n192.168.189.1\nDNS Master\nApache2 + PHP-FPM + Docker"]
-    DNS2["optiplex-380-0\n192.168.189.101\nDNS Replica\nNextcloud + Apache2"]
+    DNS1["castor\n192.168.189.1\nDNS master\nApache2 + PHP-FPM + web UI"]
+    DNS2["pollux\n192.168.189.101\nDNS replica"]
 
     GG["8.8.8.8 / 8.8.4.4\nGoogle DNS (upstream)"]
 
@@ -31,6 +39,7 @@ graph TD
     FB1 <-->|VPN tunnel| FB2
     FB1 <-->|VPN tunnel| FB3
     FB2 <-->|VPN tunnel| FB3
+    FB4 -->|"VPN dial-in (one way)"| FB0
 
     FB0 -->|DNS queries| DNS1
     FB0 -->|DNS queries| DNS2
@@ -40,13 +49,15 @@ graph TD
     FB2 -->|DNS queries| DNS2
     FB3 -->|DNS queries| DNS1
     FB3 -->|DNS queries| DNS2
+    FB4 -->|DNS queries| DNS1
+    FB4 -->|DNS queries| DNS2
 
     DNS1 <-->|"dcm-cli sync (rsync+SSH)"| DNS2
     DNS1 -->|"domain-specific upstream"| GG
     DNS2 -->|"domain-specific upstream"| GG
 ```
 
-The dnsmasq servers live in the home network (`192.168.189.x`), which is a /23 subnet of the home Fritzbox. All four Fritzboxen forward DNS queries to both servers. Clients always query through their local Fritzbox.
+The dnsmasq servers live in the gateway network (`192.168.189.x`), which is a /23 subnet of the Frankfurt Fritzbox. All five Fritzboxen forward DNS queries to both servers. Clients always query through their local Fritzbox, so a client that moves between sites keeps the same resolver.
 
 ---
 
@@ -87,8 +98,8 @@ There is no monolithic config file — `--conf-file=/dev/null` makes dnsmasq rea
 ```mermaid
 flowchart TD
     Client["Client device"] --> FB["Local Fritzbox\n(whichever site the client is on)"]
-    FB --> DNS1["optiplex-380-1\n192.168.189.1"]
-    FB --> DNS2["optiplex-380-0\n192.168.189.101"]
+    FB --> DNS1["castor\n192.168.189.1"]
+    FB --> DNS2["pollux\n192.168.189.101"]
     DNS1 --> Cache{"Cached?"}
     DNS2 --> Cache
     Cache -->|Yes| CacheReply["Return from cache"]
@@ -141,8 +152,8 @@ sequenceDiagram
     participant UI as Web UI (browser)
     participant PHP as action.php (www-data)
     participant CLI as dcm-cli (root)
-    participant L as optiplex-380-1
-    participant R as optiplex-380-0
+    participant L as castor
+    participant R as pollux
 
     UI->>PHP: POST action=sync
     PHP->>CLI: sudo dcm-cli sync
@@ -180,8 +191,8 @@ The same idea applies to the directive help texts: `inc/manpage.php` parses the 
 
 ## Web frontend
 
-URL: `https://dns.global-social.net/` (Apache2 on optiplex-380-1, port 443, wildcard TLS cert)
-Also: `https://adblock.global-social.net/` (ad-server sink — served by same Apache, returns blocked page)
+URL: `https://dns.example.net/` (Apache2 on castor, port 443, wildcard TLS cert)
+Also: `https://adblock.example.net/` (ad-server sink — served by same Apache, returns blocked page)
 
 The page map lives in [[The web interface]].
 
@@ -192,7 +203,7 @@ graph LR
     Browser -->|HTTPS 443| Apache
     Apache -->|FastCGI| PHPFPM["PHP-FPM (www-data)\nProtectSystem=full +\nReadWritePaths override"]
     PHPFPM -->|"sudo (NOPASSWD)"| CLI["/usr/local/sbin/dcm-cli (root)"]
-    CLI -->|"rsync + SSH"| Remote["optiplex-380-0 (root)"]
+    CLI -->|"rsync + SSH"| Remote["pollux (root)"]
     CLI -->|"direct write"| EtcDnsmasq["/etc/dnsmasq.d/listen.conf\n/etc/dcm/nodes\n/var/lib/dcm/cluster-build"]
     PHPFPM -->|"direct write (www-data owns)"| HostsFiles["/etc/dnsmasq.d/*.conf\n/etc/dnsmasq.d/hosts/local\n/etc/dnsmasq.d/hosts/vms"]
 ```
@@ -214,7 +225,7 @@ sequenceDiagram
     participant LS as live_stream.php (www-data)
     participant CLI as dcm-cli (root)
     participant TailL as tail -F (local)
-    participant TailR as ssh root@optiplex-380-0 tail -F (remote)
+    participant TailR as ssh root@pollux tail -F (remote)
 
     B->>LS: GET live_stream.php?server=local (EventSource)
     LS->>CLI: sudo dcm-cli tail-f local
@@ -222,7 +233,7 @@ sequenceDiagram
 
     B->>LS: GET live_stream.php?server=remote (EventSource)
     LS->>CLI: sudo dcm-cli tail-f remote
-    CLI->>TailR: exec ssh root@optiplex-380-0 tail -F /var/log/...
+    CLI->>TailR: exec ssh root@pollux tail -F /var/log/...
 
     loop Until browser disconnects
         TailL-->>LS: new line

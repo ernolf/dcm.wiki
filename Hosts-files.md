@@ -26,10 +26,10 @@ That is the single source of truth for the listen addresses: no node IP is writt
 VMs in `hosts/vms` keep a fixed last octet across all networks. When the laptop connects to a different network, one click in `vms.php` replaces all IP prefixes while preserving last octets.
 
 ```
-192.168.78.40  freetz        →   10.1.10.40  freetz
-192.168.78.50  freetz-linux  →   10.1.10.50  freetz-linux
-192.168.78.84  vm-ubuntu     →   10.1.10.84  vm-ubuntu
-192.168.78.85  vm-2404       →   10.1.10.85  vm-2404
+192.168.78.40  iason     →   10.1.10.40  iason
+192.168.78.50  orpheus   →   10.1.10.50  orpheus
+192.168.78.84  atalante  →   10.1.10.84  atalante
+192.168.78.85  hylas     →   10.1.10.85  hylas
 ```
 
 *(Interim solution: a future version will drop manual relocation and auto-detect the network, so a VM is always reachable by name no matter which connected network it is started in.)*
