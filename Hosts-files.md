@@ -15,8 +15,8 @@ All three are ordinary dnsmasq hosts files — one `<ip> <name>` record per line
 `hosts/local` must contain one line per node mapping its hostname to its IP — `dcm-cli` reads these to generate each node's `listen.conf`:
 
 ```
-192.168.2.10  node-a
-192.168.2.11  node-b
+192.168.189.1    castor
+192.168.189.101  pollux
 ```
 
 That is the single source of truth for the listen addresses: no node IP is written into dcm itself, and `listen.conf` is the one file never copied between nodes — it is regenerated locally after every sync.

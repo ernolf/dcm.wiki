@@ -4,6 +4,7 @@
 
 **Getting started**
 
+- [[Network]]
 - [[Installation]]
 - [[The web interface]]
 

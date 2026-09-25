@@ -4,21 +4,7 @@ How dcm is built and why. This is the reference for anyone reading or extending 
 
 ## Network overview
 
-> **A worked example, not a real network.** Everything in this section is hypothetical. It is here because dcm was built for a setup of this shape, and because the later sections keep referring back to it.
->
-> - **castor** and **pollux** are the two dnsmasq nodes, named after the Gemini twins: that is the whole idea of dcm, two interchangeable machines holding the identical configuration, one listen address apart. `castor` serves the web UI as well.
-> - **example.net** stands in for your own domain, here and everywhere else in this wiki.
-> - The sites are just labels for "several networks joined by VPN". The four fixed lines form a full mesh. The mobile LTE router is not part of it: a mobile network hands out no real external address, so the tunnel only works in one direction, dialled from the router into the gateway site. That is enough — the router gets an address in the gateway network, its own web interface is reachable from there, and it resolves through `castor` and `pollux` like every other site, which makes all of `example.net` reachable through that one tunnel. What does not work is the other direction: devices behind the mobile router cannot be reached from the other sites, and it has no tunnels to Berlin 1, Berlin 2 or Zürich at all.
-
-Five Fritzbox networks are interconnected via VPN tunnels. All five share the same two dnsmasq servers as their primary DNS. Clients get their DNS server address via DHCP from their local Fritzbox, which forwards queries to the dnsmasq cluster.
-
-| Site | Router | Network |
-|---|---|---|
-| Frankfurt | Fritzbox 7580 | 192.168.188.0/23 |
-| Berlin 1 | Fritzbox 7690 | 192.168.78.0/24 |
-| Zürich | Fritzbox 5530 Fiber | 192.168.118.0/24 |
-| Berlin 2 | Fritzbox 7430 | 10.1.10.0/24 |
-| Mobile | Fritzbox 6820 LTE | 192.168.178.0/24 |
+Names, addresses and sites throughout this page are the fictional example cluster described in [[Network]]. Five Fritzbox networks share the same two dnsmasq servers as their primary DNS; clients get that server address via DHCP from their local Fritzbox, which forwards queries to the cluster.
 
 ```mermaid
 graph TD

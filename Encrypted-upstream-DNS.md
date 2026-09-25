@@ -100,10 +100,10 @@ Run **one forwarder per node**: each dnsmasq forwards to its own `127.0.0.1#5335
 
 ```mermaid
 flowchart TB
-    subgraph A["node-a"]
+    subgraph A["castor"]
       DMa[dnsmasq] --> Pa["forwarder :5335"] --> Na((internet))
     end
-    subgraph B["node-b"]
+    subgraph B["pollux"]
       DMb[dnsmasq] --> Pb["forwarder :5335"] --> Nb((internet))
     end
     DMa <-->|"dcm sync — identical upstream.conf"| DMb

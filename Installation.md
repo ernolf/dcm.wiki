@@ -15,7 +15,7 @@ Pick **one node to host the web UI** — the one that runs the web server and PH
 
 The exception is **step 1** (freeing port 53): it changes each node's own OS (`systemd-resolved` and `/etc/resolv.conf`), is not synced, and must be done **on every node**.
 
-In the steps below `node-a` is the UI node and `node-b` a second node (placeholders for the short hostnames, `hostname -s`). Run every step as root.
+In the steps below `castor` is the UI node and `pollux` a second node — the example cluster from [[Network]]. Substitute your own short hostnames (`hostname -s`). Run every step as root.
 
 **Every other node needs only:** `dnsmasq` installed and enabled, step 1 done locally, and passwordless root SSH reachable from the UI node (step 7). Its `/etc/default/dnsmasq`, drop-ins and the `dcm-cli` binary all arrive on the first sync. All remaining steps run **on the UI node**.
 
@@ -88,15 +88,15 @@ These are ordinary dnsmasq hosts files (loaded via `addn-hosts`), each managed b
 
 `hosts/local` must contain one line per node mapping its hostname to its IP — `dcm-cli` reads these to generate each node's `listen.conf`:
 ```
-192.168.2.10  node-a
-192.168.2.11  node-b
+192.168.189.1    castor
+192.168.189.101  pollux
 ```
 
 ### 3. Install dcm-cli and the node list
 ```sh
 install -o root -g root -m 755 sbin/dcm-cli /usr/local/sbin/dcm-cli
 mkdir -p /etc/dcm
-printf '%s\n' node-a node-b > /etc/dcm/nodes    # short hostnames, one per line
+printf '%s\n' castor pollux > /etc/dcm/nodes    # short hostnames, one per line
 ```
 List **all** nodes (including this one) in `/etc/dcm/nodes`. The binary and this file are pushed to the other nodes on the first sync, so you install them here only.
 
@@ -207,7 +207,7 @@ systemctl reload apache2
 
 This may already be in place — test it first:
 ```sh
-sudo ssh -o BatchMode=yes root@node-b true && echo OK
+sudo ssh -o BatchMode=yes root@pollux true && echo OK
 ```
 If it prints `OK`, you are done. Otherwise set it up:
 
@@ -220,14 +220,14 @@ If it prints `OK`, you are done. Otherwise set it up:
   [ -f ~/.ssh/id_ed25519 ] || ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519
   ```
 
-  Install root@node-a's public key on each other node — this prompts once for that node's root password and appends the key to its `/root/.ssh/authorized_keys`:
+  Install root@castor's public key on each other node — this prompts once for that node's root password and appends the key to its `/root/.ssh/authorized_keys`:
   ```sh
-  ssh-copy-id root@node-b
+  ssh-copy-id root@pollux
   ```
 
   Verify, then drop back to your normal user:
   ```sh
-  ssh -o BatchMode=yes root@node-b true && echo OK
+  ssh -o BatchMode=yes root@pollux true && echo OK
   exit
   ```
 
