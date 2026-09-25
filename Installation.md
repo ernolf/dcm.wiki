@@ -19,6 +19,36 @@ In the steps below `castor` is the UI node and `pollux` a second node — the ex
 
 **Every other node needs only:** `dnsmasq` installed and enabled, step 1 done locally, and passwordless root SSH reachable from the UI node (step 7). Its `/etc/default/dnsmasq`, drop-ins and the `dcm-cli` binary all arrive on the first sync. All remaining steps run **on the UI node**.
 
+### Get the source
+
+Two steps below install files **out of the dcm source tree** (`sbin/dcm-cli` in step 3, `www/` in step 6) and give those files as relative paths, so fetch the tree onto the UI node first and run those commands from inside it. Clone it wherever you keep sources — nothing is ever served from that directory:
+
+```sh
+apt-get install -y git
+git clone https://github.com/ernolf/dcm.git
+cd dcm
+```
+
+There is no build step; dcm is one shell script and plain PHP.
+
+If you would rather not install git on the node, download an archive of the same tree instead. The layout inside is identical, only the directory name differs, so every command below works unchanged:
+
+```sh
+curl -fsSL https://github.com/ernolf/dcm/archive/refs/heads/main.tar.gz | tar xz
+cd dcm-main
+```
+
+The same goes for a release tarball or zip once releases are published: unpack it and `cd` into the directory it creates.
+
+What the tree contains:
+
+```
+dcm/
+|-- sbin/dcm-cli   the privileged CLI backend  ->  /usr/local/sbin/dcm-cli   (step 3)
+|-- www/           the web frontend            ->  /var/www/dcm             (step 6)
+`-- tools/         helper to regenerate the directive manual, not installed
+```
+
 ### 1. Free up port 53 (systemd-resolved)
 
 On systemd-based distros `systemd-resolved` occupies port 53 on `127.0.0.53`, so dnsmasq cannot bind it. Disable only the **stub listener** — `systemd-resolved` keeps running as the upstream / per-link DNS manager.
@@ -93,6 +123,7 @@ These are ordinary dnsmasq hosts files (loaded via `addn-hosts`), each managed b
 ```
 
 ### 3. Install dcm-cli and the node list
+From the source directory (see *Get the source*):
 ```sh
 install -o root -g root -m 755 sbin/dcm-cli /usr/local/sbin/dcm-cli
 mkdir -p /etc/dcm
@@ -150,6 +181,7 @@ sudo systemctl restart php8.x-fpm
 </details>
 
 ### 6. Deploy the web frontend
+From the source directory (see *Get the source*):
 ```sh
 mkdir -p /var/www/dcm
 cp -r www/* /var/www/dcm/
