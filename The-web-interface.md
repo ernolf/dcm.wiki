@@ -12,7 +12,7 @@ The sidebar order matches this table.
 | Configuration | `dnsconf.php` | Per-directive drop-in editor — schema-driven switches/selects with dnsmasq manual help |
 | Hosts | `hosts.php` | Edit `hosts/local` — add/remove/enable/disable entries |
 | Virtual Machines | `vms.php` | Edit `hosts/vms` + one-click subnet relocation |
-| Isolated Hosts | `isolated.php` | View `hosts/isolated` grouped by redirect IP |
+| Isolated Hosts | `isolated.php` | Edit `hosts/isolated` — one row per name set, written to `127.0.0.1` and `::1`; paste whole lists |
 | Upstream DNS | `upstream.php` | Per-directive editor for the upstream group (no-resolv, resolv-file, server, …); servers go to `upstream.conf` |
 | Fixed Addresses | `address.php` | Edit `address.conf` — domains answered from one fixed address instead of being forwarded |
 | Live Log | `live.php` | Real-time SSE log viewer, two panels (local + remote), color-coded, layout toggle, dark mode |

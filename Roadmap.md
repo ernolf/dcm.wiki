@@ -6,7 +6,6 @@ dcm is under active, heavy development and far from feature-complete; existing b
 
 - **Auth**: `inc/auth.php` is a stub — always passes. Add HTTP Basic Auth or session login when external access is needed.
 - **Compressed logs**: `.log.2.gz` and older not yet analyzed — add `zcat` support for longer time ranges.
-- **Isolated hosts**: read-only in UI. Editing requires `hosts/isolated` to be owned by `www-data`.
 - **Notification history (phase 2)**: the bell reflects live state only; persist faults/events (unreachable node, lost upstream, with timestamps) in SQLite, fed by a periodic background check.
 - **Theming**: a Skin/Style page to pick light/dark palettes and custom accent colours, built on the existing CSS variables and stored in SQLite.
 - **Ad-blocking lists**: subscribed block lists with a scheduled update, separate from the `isolated` hosts file.

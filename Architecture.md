@@ -77,7 +77,7 @@ There is no monolithic config file — `--conf-file=/dev/null` makes dnsmasq rea
 | `address.conf` | Yes | All `address =` directives (Fixed Addresses page) |
 | `hosts/local` | Yes | LAN hosts, swarm nodes, Fritzboxen |
 | `hosts/vms` | Yes | VM entries — IPs change per connected network |
-| `hosts/isolated` | Yes | Phone-home domains → 127.0.0.1 (Acronis, Adobe, Piriform) |
+| `hosts/isolated` | Yes | Phone-home domains → 127.0.0.1 and ::1 (Acronis, Adobe, Piriform) |
 
 ### DNS query routing logic
 
@@ -92,7 +92,7 @@ flowchart TD
     Cache -->|No| Hosts{"In hosts/local\nor hosts/vms?"}
     Hosts -->|Yes| LocalReply["Return configured IP"]
     Hosts -->|No| Isolated{"In hosts/isolated?"}
-    Isolated -->|Yes| Quarantined["Return 127.0.0.1 — silent drop"]
+    Isolated -->|Yes| Quarantined["Return 127.0.0.1 or ::1 — silent drop"]
     Isolated -->|No| Domain{"Domain-specific upstream?"}
     Domain -->|"Google, YouTube etc."| Google["8.8.8.8 / 8.8.4.4"]
     Domain -->|"Reverse DNS 192.168.188-189.x"| Fritz["Fritzbox 192.168.188.1"]

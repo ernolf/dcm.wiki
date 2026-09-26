@@ -16,7 +16,7 @@ Run two or more dnsmasq nodes as one resolver and manage them from a single plac
 
 **Setting it up** — **[[Installation]]** is the whole sequence: freeing port 53 from `systemd-resolved`, the dnsmasq base config, `dcm-cli` and the node list, the sudoers drop-in, the PHP-FPM override that `ProtectSystem=full` makes necessary, the vhost, root SSH between the nodes, and the first sync. It ends with the table of every path dcm touches and who owns it.
 
-**Filling it with records** — **[[Hosts files]]** covers the three host files: `local` for the LAN (including the node entries that generate each `listen.conf`), `vms` with its one-click subnet relocation, and `isolated` for the phone-home endpoints that get pinned to `127.0.0.1`.
+**Filling it with records** — **[[Hosts files]]** covers the three host files: `local` for the LAN (including the node entries that generate each `listen.conf`), `vms` with its one-click subnet relocation, and `isolated` for the phone-home endpoints that get pinned to `127.0.0.1` and `::1`.
 
 **Changing dnsmasq options** — **[[Directive catalog]]** is the canonical list of what the Configuration page exposes: type, default, what ON writes, what an explicit OFF writes, and every conflict the UI enforces live.
 

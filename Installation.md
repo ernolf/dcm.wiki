@@ -114,7 +114,7 @@ touch /etc/dnsmasq.d/hosts/{local,vms,isolated}
 These are ordinary dnsmasq hosts files (loaded via `addn-hosts`), each managed by its own UI page:
 - **`local`** — your LAN hosts, including one entry per cluster node (required — see below).
 - **`vms`** — virtual-machine records, with one-click subnet relocation in the UI. *(Interim solution: a future version will drop manual relocation and auto-detect the network, so a VM is always reachable by name no matter which connected network it is started in.)*
-- **`isolated`** — software *phone-home* endpoints (e.g. the license-check servers of Acronis, Adobe, …) pinned to `127.0.0.1` so those lookups fail silently. This is **not** an ad-blocking list; ad-list blocking is a separate, still-planned feature.
+- **`isolated`** — software *phone-home* endpoints (e.g. the license-check servers of Acronis, Adobe, …) pinned to `127.0.0.1` and `::1` so those lookups fail silently. This is **not** an ad-blocking list; ad-list blocking is a separate, still-planned feature.
 
 `hosts/local` must contain one line per node mapping its hostname to its IP — `dcm-cli` reads these to generate each node's `listen.conf`:
 ```
@@ -194,9 +194,9 @@ The UI writes dnsmasq files directly (as `www-data`): the hosts and upstream fil
 chown root:www-data /etc/dnsmasq.d && chmod 2775 /etc/dnsmasq.d
 # UI-edited drop-ins (per-directive config + upstream.conf) -> owned by www-data
 chown www-data:www-data /etc/dnsmasq.d/*.conf
-chown www-data:www-data /etc/dnsmasq.d/hosts/local /etc/dnsmasq.d/hosts/vms
-# generated per node / read-only in the UI by design -> stay root-owned
-chown root:root /etc/dnsmasq.d/listen.conf /etc/dnsmasq.d/hosts/isolated
+chown www-data:www-data /etc/dnsmasq.d/hosts/local /etc/dnsmasq.d/hosts/vms /etc/dnsmasq.d/hosts/isolated
+# generated per node, read-only in the UI by design -> stays root-owned
+chown root:root /etc/dnsmasq.d/listen.conf
 ```
 (`www-data` already runs `dcm-cli` as root via `sudo`, so making the drop-in directory group-writable is not an additional exposure.)
 
@@ -288,8 +288,7 @@ sudo dcm-cli restart all
 | `/var/www/dcm` | www-data | web frontend |
 | `/etc/dnsmasq.d` | `root:www-data` `2775` | drop-in dir; UI creates/removes `<directive>.conf` here |
 | `/etc/dnsmasq.d/*.conf` | www-data | per-directive drop-ins + `upstream.conf`, edited in the UI |
-| `/etc/dnsmasq.d/hosts/{local,vms}` | www-data | host records, edited in the UI |
-| `/etc/dnsmasq.d/hosts/isolated` | root | phone-home endpoints → `127.0.0.1`, read-only in the UI |
+| `/etc/dnsmasq.d/hosts/{local,vms,isolated}` | www-data | host records, edited in the UI |
 | `/etc/dnsmasq.d/listen.conf` | root | per-node, generated, never synced |
 
 ## Next
